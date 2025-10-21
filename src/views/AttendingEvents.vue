@@ -1,0 +1,80 @@
+<template>
+  <div class="space-y-8">
+    <!-- Header -->
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Attending Events</h1>
+      <p class="text-gray-600 mt-2">Events you're registered for</p>
+    </div>
+
+    <!-- Loading -->
+    <div v-if="loading" class="text-center py-12">
+      <div
+        class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"
+      ></div>
+      <p class="mt-4 text-gray-600">Loading events...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div v-else-if="events.length === 0" class="text-center py-12">
+      <svg
+        class="w-24 h-24 mx-auto text-gray-300"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+        />
+      </svg>
+      <p class="mt-4 text-xl text-gray-600">
+        You're not registered for any events
+      </p>
+      <router-link
+        to="/"
+        class="inline-block mt-4 px-6 py-3 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors"
+      >
+        Browse Events
+      </router-link>
+    </div>
+
+    <!-- Events Grid -->
+    <div v-else class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <EventCard
+        v-for="event in events"
+        :key="event.event_id"
+        :event="event"
+        @click="router.push(`/event/${event.event_id}`)"
+      />
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import api from "../services/api";
+import EventCard from "../components/EventCard.vue";
+
+const router = useRouter();
+const events = ref([]);
+const loading = ref(false);
+
+const fetchAttendingEvents = async () => {
+  loading.value = true;
+  try {
+    const response = await api.searchEvents({ status: "ATTENDING" });
+    events.value = response.data;
+  } catch (error) {
+    console.error("Failed to fetch events:", error);
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(() => {
+  fetchAttendingEvents();
+});
+</script>
