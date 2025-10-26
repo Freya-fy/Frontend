@@ -1,5 +1,3 @@
-const formatDate = (timestamp) => { // 处理各种时间格式 let date; if
-(!timestamp)
 <template>
   <div v-if="loading" class="text-center py-12">
     <div
@@ -41,15 +39,19 @@ const formatDate = (timestamp) => { // 处理各种时间格式 let date; if
           <span
             :class="[
               'px-4 py-2 rounded-full text-sm font-medium',
-              event.close_registration === -1
-                ? 'bg-gray-100 text-gray-600'
-                : 'bg-green-100 text-green-700',
+              isRegistrationOpen
+                ? 'bg-green-100 text-green-700'
+                : event.close_registration === -1
+                ? 'bg-orange-100 text-orange-700'
+                : 'bg-gray-100 text-gray-600',
             ]"
           >
             {{
-              event.close_registration === -1
-                ? "Registration Closed"
-                : "Open for Registration"
+              isRegistrationOpen
+                ? "🟢 Open for Registration"
+                : event.close_registration === -1
+                ? "🟠 Archived"
+                : "🔴 Registration Closed"
             }}
           </span>
         </div>
@@ -161,10 +163,32 @@ const formatDate = (timestamp) => { // 处理各种时间格式 let date; if
               </p>
             </div>
           </div>
+
+          <div class="flex items-start space-x-3">
+            <svg
+              class="w-6 h-6 text-primary-600 mt-1"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <div>
+              <p class="text-sm text-gray-500">Registration Closes</p>
+              <p class="text-gray-900 font-medium">
+                {{ formatDate(event.close_registration) }}
+              </p>
+            </div>
+          </div>
         </div>
 
         <!-- Description -->
-        <div class="border-t pt-6">
+        <div class="border-t pt-6 mb-6">
           <h3 class="text-lg font-semibold text-gray-900 mb-3">
             About this event
           </h3>
@@ -174,9 +198,9 @@ const formatDate = (timestamp) => { // 处理各种时间格式 let date; if
         </div>
 
         <!-- Action Buttons -->
-        <div v-if="authStore.isAuthenticated" class="flex gap-3 mt-6">
+        <div v-if="authStore.isAuthenticated" class="flex gap-3">
           <button
-            v-if="canRegister"
+            v-if="!isCreator && isRegistrationOpen && !isRegistered"
             @click="handleRegister"
             :disabled="registering"
             class="flex-1 px-6 py-3 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50"
@@ -184,13 +208,25 @@ const formatDate = (timestamp) => { // 处理各种时间格式 let date; if
             {{ registering ? "Registering..." : "Register for Event" }}
           </button>
 
-          <button
-            v-if="isRegistered && !isCreator"
-            disabled
-            class="flex-1 px-6 py-3 bg-green-100 text-green-700 rounded-lg font-medium cursor-not-allowed"
+          <div
+            v-if="!isCreator && isRegistered"
+            class="flex-1 px-6 py-3 bg-green-100 text-green-700 rounded-lg font-medium text-center flex items-center justify-center"
           >
-            ✓ Already Registered
-          </button>
+            <svg
+              class="w-5 h-5 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+            You are registered
+          </div>
 
           <button
             v-if="isCreator"
@@ -203,9 +239,10 @@ const formatDate = (timestamp) => { // 处理各种时间格式 let date; if
           <button
             v-if="isCreator"
             @click="handleDelete"
-            class="px-6 py-3 border-2 border-red-600 text-red-600 rounded-lg font-medium hover:bg-red-50 transition-colors"
+            :disabled="deleting"
+            class="px-6 py-3 border-2 border-red-600 text-red-600 rounded-lg font-medium hover:bg-red-50 transition-colors disabled:opacity-50"
           >
-            Delete Event
+            {{ deleting ? "Deleting..." : "Delete Event" }}
           </button>
         </div>
       </div>
@@ -213,7 +250,7 @@ const formatDate = (timestamp) => { // 处理各种时间格式 let date; if
 
     <!-- Attendees (Only for creator) -->
     <div
-      v-if="isCreator && event.attendees"
+      v-if="isCreator && event.attendees && event.attendees.length > 0"
       class="bg-white rounded-2xl shadow-lg p-6 mb-6"
     >
       <h3 class="text-xl font-bold text-gray-900 mb-4">
@@ -252,6 +289,14 @@ const formatDate = (timestamp) => { // 处理各种时间格式 let date; if
       @question-deleted="fetchEvent"
     />
   </div>
+
+  <!-- Edit Event Modal -->
+  <EditEventModal
+    v-if="showEditModal"
+    :event="event"
+    @close="showEditModal = false"
+    @updated="handleEventUpdated"
+  />
 </template>
 
 <script setup>
@@ -260,6 +305,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../store";
 import api from "../services/api";
 import QuestionList from "../components/QuestionList.vue";
+import EditEventModal from "../components/EditEventModal.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -268,8 +314,16 @@ const authStore = useAuthStore();
 const event = ref(null);
 const loading = ref(false);
 const registering = ref(false);
+const deleting = ref(false);
 const showEditModal = ref(false);
-const isRegistered = ref(false);
+
+// ✅ 完全依赖后端数据，不使用 localStorage
+const isRegistered = computed(() => {
+  if (!authStore.currentUser || !event.value) return false;
+
+  // 使用后端返回的 is_registered 字段
+  return event.value.is_registered === true;
+});
 
 const isCreator = computed(() => {
   return (
@@ -279,12 +333,10 @@ const isCreator = computed(() => {
   );
 });
 
-const canRegister = computed(() => {
-  return (
-    !isCreator.value &&
-    !isRegistered.value &&
-    event.value?.close_registration !== -1
-  );
+const isRegistrationOpen = computed(() => {
+  if (!event.value) return false;
+  if (event.value.close_registration === -1) return false;
+  return event.value.close_registration > Date.now();
 });
 
 const fetchEvent = async () => {
@@ -293,14 +345,14 @@ const fetchEvent = async () => {
     const response = await api.getEvent(route.params.id);
     event.value = response.data;
 
-    // 检查当前用户是否已注册
-    if (authStore.currentUser && event.value.attendees) {
-      isRegistered.value = event.value.attendees.some(
-        (attendee) => attendee.user_id === authStore.currentUser.user_id
-      );
-    }
+    console.log("✅ Event loaded:", {
+      event_id: event.value.event_id,
+      is_registered: event.value.is_registered,
+      is_creator: isCreator.value,
+    });
   } catch (error) {
-    console.error("Failed to fetch event:", error);
+    console.error("❌ Failed to fetch event:", error);
+    alert("Failed to load event details");
   } finally {
     loading.value = false;
   }
@@ -310,13 +362,25 @@ const handleRegister = async () => {
   registering.value = true;
   try {
     await api.registerForEvent(event.value.event_id);
-    isRegistered.value = true;
+
+    console.log("✅ Registration successful");
+
+    // 重新获取事件数据以更新 is_registered 状态
     await fetchEvent();
+
     alert("Successfully registered for the event!");
   } catch (error) {
-    alert(
-      error.response?.data?.error_message || "Failed to register for event"
-    );
+    console.error("❌ Registration error:", error);
+
+    if (error.response?.status === 403) {
+      // 如果是403，可能已经注册，刷新数据确认
+      await fetchEvent();
+      alert("You are already registered for this event!");
+    } else {
+      alert(
+        error.response?.data?.error_message || "Failed to register for event"
+      );
+    }
   } finally {
     registering.value = false;
   }
@@ -328,33 +392,35 @@ const handleDelete = async () => {
       "Are you sure you want to delete this event? This action cannot be undone."
     )
   ) {
+    deleting.value = true;
     try {
       await api.deleteEvent(event.value.event_id);
       alert("Event deleted successfully");
       router.push("/my-events");
     } catch (error) {
-      console.error("Delete error:", error);
+      console.error("❌ Delete error:", error);
       alert(error.response?.data?.error_message || "Failed to delete event");
+    } finally {
+      deleting.value = false;
     }
   }
 };
 
+const handleEventUpdated = async () => {
+  showEditModal.value = false;
+  await fetchEvent();
+  alert("Event updated successfully!");
+};
+
 const formatDate = (timestamp) => {
-  // 处理各种时间格式
-  let date;
-
-  if (!timestamp) return "Date TBD";
-
-  // 如果是秒级时间戳（10位），转换为毫秒
-  if (timestamp.toString().length === 10) {
-    date = new Date(timestamp * 1000);
-  } else {
-    date = new Date(timestamp);
+  if (!timestamp || timestamp <= 0) {
+    return "TBD";
   }
 
-  // 检查日期是否有效
+  const date = new Date(timestamp);
+
   if (isNaN(date.getTime())) {
-    return "Invalid Date";
+    return "TBD";
   }
 
   return date.toLocaleDateString("en-US", {
@@ -366,7 +432,7 @@ const formatDate = (timestamp) => {
   });
 };
 
-onMounted(() => {
-  fetchEvent();
+onMounted(async () => {
+  await fetchEvent();
 });
 </script>

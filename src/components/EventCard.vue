@@ -62,7 +62,7 @@
           <span class="truncate">{{ event.location }}</span>
         </div>
 
-        <!-- Date -->
+        <!-- Date - 修复：显示 TBD 如果时间无效 -->
         <div class="flex items-center text-gray-700">
           <svg
             class="w-5 h-5 mr-2 text-gray-400"
@@ -100,7 +100,7 @@
           >
         </div>
 
-        <!-- Attendees -->
+        <!-- Attendees - 修复：显示正确的人数 -->
         <div class="flex items-center justify-between pt-3 border-t">
           <div class="flex items-center text-gray-700">
             <svg
@@ -122,16 +122,24 @@
             >
           </div>
 
-          <!-- Status Badge -->
+          <!-- Status Badge - 修复：正确判断状态 -->
           <span
             :class="[
               'px-3 py-1 rounded-full text-xs font-medium',
-              event.close_registration === -1
-                ? 'bg-gray-100 text-gray-600'
-                : 'bg-green-100 text-green-700',
+              isRegistrationOpen
+                ? 'bg-green-100 text-green-700'
+                : event.close_registration === -1
+                ? 'bg-orange-100 text-orange-700'
+                : 'bg-gray-100 text-gray-600',
             ]"
           >
-            {{ event.close_registration === -1 ? "Closed" : "Open" }}
+            {{
+              isRegistrationOpen
+                ? "Open"
+                : event.close_registration === -1
+                ? "Archived"
+                : "Closed"
+            }}
           </span>
         </div>
       </div>
@@ -140,34 +148,37 @@
 </template>
 
 <script setup>
-defineProps({
+import { computed } from "vue";
+
+const props = defineProps({
   event: {
     type: Object,
     required: true,
   },
 });
 
+// 修复：正确判断注册是否开放
+const isRegistrationOpen = computed(() => {
+  if (props.event.close_registration === -1) return false;
+  return props.event.close_registration > Date.now();
+});
+
+// 修复：如果时间无效或为0，显示 TBD
 const formatDate = (timestamp) => {
-  // 处理各种时间格式
-  let date;
-
-  if (!timestamp) return "Date TBD";
-
-  // 如果是秒级时间戳（10位），转换为毫秒
-  if (timestamp.toString().length === 10) {
-    date = new Date(timestamp * 1000);
-  } else {
-    date = new Date(timestamp);
+  if (!timestamp || timestamp <= 0) {
+    return "TBD";
   }
+
+  const date = new Date(timestamp);
 
   // 检查日期是否有效
   if (isNaN(date.getTime())) {
-    return "Invalid Date";
+    return "TBD";
   }
 
   return date.toLocaleDateString("en-US", {
     year: "numeric",
-    month: "short",
+    month: "long",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
@@ -178,7 +189,7 @@ const formatDate = (timestamp) => {
 <style scoped>
 .line-clamp-2 {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

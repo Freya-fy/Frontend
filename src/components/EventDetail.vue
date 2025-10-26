@@ -53,10 +53,18 @@
             'px-4 py-2 rounded-full text-sm font-medium',
             isOpen
               ? 'bg-green-100 text-green-700'
+              : event.close_registration === -1
+              ? 'bg-orange-100 text-orange-700'
               : 'bg-gray-100 text-gray-600',
           ]"
         >
-          {{ isOpen ? "🟢 Open" : "🔴 Closed" }}
+          {{
+            isOpen
+              ? "🟢 Open"
+              : event.close_registration === -1
+              ? "🟠 Archived"
+              : "🔴 Closed"
+          }}
         </span>
       </div>
 
