@@ -123,7 +123,7 @@
             v-if="!isCreator && isRegistrationOpen && !isRegistered"
             @click="handleRegister"
             :disabled="registering"
-            class="flex-1 px-6 py-3 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg hover:scale-[1.02] transition-all disabled:opacity-60"
+            class="flex-1 px-6 py-3 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg hover:scale-[1.02] transition-all disabled:opacity-60"
           >
             {{ registering ? "Registering..." : "Register for Event" }}
           </button>
