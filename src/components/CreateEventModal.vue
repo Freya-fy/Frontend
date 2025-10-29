@@ -1,23 +1,28 @@
 <template>
   <div
-    class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+    class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50"
   >
     <div
-      class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+      class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gray-200/50"
     >
       <!-- Header -->
       <div
-        class="sticky top-0 bg-white border-b px-6 py-4 flex justify-between items-center"
+        class="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-gray-200/50 px-8 py-6 flex justify-between items-center rounded-t-3xl"
       >
-        <h2 class="text-2xl font-bold text-gray-900">
-          {{ loadedDraftId ? "Edit Draft" : "Create New Event" }}
-        </h2>
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900">
+            {{ loadedDraftId ? "Edit Draft" : "Create New Event" }}
+          </h2>
+          <p class="text-gray-600 text-sm mt-1">
+            Fill in your event details below
+          </p>
+        </div>
         <button
           @click="$emit('close')"
-          class="text-gray-400 hover:text-gray-600"
+          class="w-10 h-10 bg-gray-100 hover:bg-gray-200 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
         >
           <svg
-            class="w-6 h-6"
+            class="w-5 h-5"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -33,78 +38,78 @@
       </div>
 
       <!-- Form -->
-      <form @submit.prevent="handleSubmit" class="p-6 space-y-6">
+      <form @submit.prevent="handleSubmit" class="p-8 space-y-8">
         <!-- Event Name -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
+        <div class="group">
+          <label class="block text-sm font-semibold text-gray-700 mb-3">
             Event Name *
           </label>
           <input
             v-model="formData.name"
             type="text"
             required
-            class="input-field"
+            class="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all duration-200 placeholder-gray-400"
             placeholder="e.g., Tech Meetup 2025"
           />
         </div>
 
         <!-- Description -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
+        <div class="group">
+          <label class="block text-sm font-semibold text-gray-700 mb-3">
             Description *
           </label>
           <textarea
             v-model="formData.description"
             required
             rows="4"
-            class="input-field"
+            class="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all duration-200 resize-none placeholder-gray-400"
             placeholder="Describe your event..."
           ></textarea>
         </div>
 
         <!-- Location -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
+        <div class="group">
+          <label class="block text-sm font-semibold text-gray-700 mb-3">
             Location *
           </label>
           <input
             v-model="formData.location"
             type="text"
             required
-            class="input-field"
+            class="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all duration-200 placeholder-gray-400"
             placeholder="e.g., Convention Center"
           />
         </div>
 
         <!-- Date and Time -->
-        <div class="grid md:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="group">
+            <label class="block text-sm font-semibold text-gray-700 mb-3">
               Start Date & Time *
             </label>
             <input
               v-model="formData.startDateTime"
               type="datetime-local"
               required
-              class="input-field"
+              class="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all duration-200"
             />
           </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+          <div class="group">
+            <label class="block text-sm font-semibold text-gray-700 mb-3">
               Registration Closes *
             </label>
             <input
               v-model="formData.closeDateTime"
               type="datetime-local"
               required
-              class="input-field"
+              class="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all duration-200"
             />
           </div>
         </div>
 
         <!-- Max Attendees -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
+        <div class="group">
+          <label class="block text-sm font-semibold text-gray-700 mb-3">
             Maximum Attendees *
           </label>
           <input
@@ -112,23 +117,26 @@
             type="number"
             min="1"
             required
-            class="input-field"
+            class="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all duration-200 placeholder-gray-400"
             placeholder="50"
           />
         </div>
 
         <!-- Categories -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Categories (Optional - Select multiple)
+          <label class="block text-sm font-semibold text-gray-700 mb-4">
+            Categories
+            <span class="text-gray-500 font-normal"
+              >(Optional - Select multiple)</span
+            >
           </label>
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
             <label
               v-for="category in categoryStore.categories"
               :key="category.category_id"
-              class="flex items-center space-x-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
+              class="flex items-center space-x-3 p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-primary-300 transition-all duration-200"
               :class="{
-                'bg-primary-50 border-primary-300':
+                'bg-primary-50 border-primary-300 shadow-sm':
                   formData.category_ids.includes(category.category_id),
               }"
             >
@@ -136,94 +144,130 @@
                 type="checkbox"
                 :value="category.category_id"
                 v-model="formData.category_ids"
-                class="rounded text-primary-600 focus:ring-primary-500"
+                class="w-4 h-4 text-primary-600 rounded focus:ring-primary-500"
               />
-              <span class="text-sm">{{ category.name }}</span>
+              <span class="text-sm font-medium text-gray-700">{{
+                category.name
+              }}</span>
             </label>
           </div>
-          <p class="text-xs text-gray-500 mt-2">
-            Selected: {{ formData.category_ids.length }} categories
+          <p class="text-sm text-gray-500 mt-3">
+            Selected:
+            <span class="font-semibold text-primary-600">{{
+              formData.category_ids.length
+            }}</span>
+            categories
           </p>
         </div>
 
-        <!-- Error Message -->
+        <!-- Messages -->
         <div
           v-if="errorMessage"
-          class="p-4 bg-red-50 border border-red-200 rounded-lg"
+          class="p-4 bg-red-50 border border-red-200 rounded-xl flex items-start space-x-3"
         >
+          <svg
+            class="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
           <p class="text-red-700 text-sm">{{ errorMessage }}</p>
         </div>
 
-        <!-- Success Message -->
         <div
           v-if="draftMessage"
-          class="p-4 bg-green-50 border border-green-200 rounded-lg"
+          class="p-4 bg-green-50 border border-green-200 rounded-xl flex items-start space-x-3"
         >
+          <svg
+            class="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
           <p class="text-green-700 text-sm">{{ draftMessage }}</p>
         </div>
 
         <!-- Actions -->
-        <div class="flex justify-between pt-4 border-t">
-          <!-- Draft Actions -->
-          <div class="flex space-x-3">
-            <button
-              type="button"
-              @click="handleSaveDraft"
-              class="px-4 py-2 border border-primary-300 text-primary-600 rounded-lg hover:bg-primary-50 transition-colors flex items-center"
-            >
-              <svg
-                class="w-4 h-4 mr-2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+        <div class="border-t border-gray-200 pt-6">
+          <!-- Actions Container -->
+          <div
+            class="text-sm flex flex-col sm:flex-row gap-4 justify-between items-center"
+          >
+            <!-- Draft Actions -->
+            <div class="flex gap-3">
+              <button
+                type="button"
+                @click="handleSaveDraft"
+                class="px-4 py-2.5 bg-white border border-primary-600 text-primary-600 rounded-lg font-medium hover:bg-primary-50 transition-colors flex items-center"
               >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
-                />
-              </svg>
-              Save Draft
-            </button>
-            <button
-              type="button"
-              @click="showDrafts = true"
-              class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center"
-            >
-              <svg
-                class="w-4 h-4 mr-2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+                <svg
+                  class="w-4 h-4 mr-2"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+                  />
+                </svg>
+                Save Draft
+              </button>
+              <button
+                type="button"
+                @click="showDrafts = true"
+                class="px-4 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center"
               >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-              Load Draft ({{ eventDrafts.length }})
-            </button>
-          </div>
+                <svg
+                  class="w-4 h-4 mr-2"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
+                </svg>
+                Load Draft ({{ eventDrafts.length }})
+              </button>
+            </div>
 
-          <!-- Submit Actions -->
-          <div class="flex space-x-3">
-            <button
-              type="button"
-              @click="$emit('close')"
-              class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              :disabled="loading"
-              class="px-6 py-2 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50"
-            >
-              {{ loading ? "Creating..." : "Create Event" }}
-            </button>
+            <!-- Submit Actions -->
+            <div class="flex gap-3">
+              <button
+                type="button"
+                @click="$emit('close')"
+                class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                :disabled="loading"
+                class="px-6 py-2.5 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white rounded-lg font-medium hover:shadow-lg transition-all disabled:opacity-50"
+              >
+                {{ loading ? "Creating..." : "Create Event" }}
+              </button>
+            </div>
           </div>
         </div>
       </form>
@@ -239,6 +283,7 @@
 </template>
 
 <script setup>
+// JavaScript部分保持不变
 import { ref, reactive, onMounted, watch } from "vue";
 import { useCategoryStore, useAuthStore } from "../store";
 import api from "../services/api";
@@ -448,9 +493,3 @@ watch(
   { immediate: true }
 );
 </script>
-
-<style scoped>
-.input-field {
-  @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent;
-}
-</style>

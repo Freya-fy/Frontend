@@ -8,7 +8,7 @@
       :class="[
         'w-full text-left px-4 py-3 rounded-lg mb-2 transition-all',
         !selectedCategory
-          ? 'bg-gradient-to-r from-primary-600 to-purple-600 text-white shadow-md'
+          ? 'bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white shadow-md'
           : 'bg-gray-50 text-gray-700 hover:bg-gray-100',
       ]"
     >
@@ -45,7 +45,7 @@
         :class="[
           'w-full text-left px-4 py-3 rounded-lg transition-all',
           selectedCategory === category.category_id
-            ? 'bg-gradient-to-r from-primary-600 to-purple-600 text-white shadow-md transform scale-105'
+            ? 'bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white shadow-md transform scale-105'
             : 'bg-gray-50 text-gray-700 hover:bg-gray-100 hover:shadow',
         ]"
       >
