@@ -3,7 +3,9 @@
     class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:-translate-y-1 overflow-hidden"
   >
     <!-- Header with gradient -->
-    <div class="h-2 bg-gradient-to-r from-primary-500 to-purple-500"></div>
+    <div
+      class="h-2 bg-gradient-to-r from-teal-400 via-blue-500 to-purple-600"
+    ></div>
 
     <div class="p-6">
       <!-- Title -->

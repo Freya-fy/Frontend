@@ -34,7 +34,7 @@
       </p>
       <router-link
         to="/"
-        class="inline-block mt-4 px-6 py-3 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors"
+        class="inline-block mt-4 px-6 py-3 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white rounded-lg font-medium hover:shadow-lg transform hover:-translate-y-0.5 transition-all"
       >
         Browse Events
       </router-link>
