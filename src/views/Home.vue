@@ -39,7 +39,7 @@
 
           <!-- Main heading -->
           <h1
-            class="text-5xl md:text-7xl font-bold mb-6 text-white leading-tight tracking-tight"
+            class="text-5xl md:text-6xl font-bold mb-6 text-white leading-tight tracking-tight"
           >
             Discover<br />Amazing Events
           </h1>

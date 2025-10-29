@@ -1,6 +1,6 @@
 <template>
   <nav
-    class="backdrop-blur-xl bg-white/80 dark:bg-gray-900/90 shadow-2xl shadow-primary-500/5 sticky top-0 z-50 border-b border-white/20 dark:border-gray-800/50"
+    class="backdrop-blur-xl bg-white/80 shadow-2xl shadow-primary-500/5 sticky top-0 z-50 border-b border-white/20"
   >
     <div class="container mx-auto px-6">
       <div class="flex justify-between items-center h-20">
@@ -30,9 +30,7 @@
             >
               Eventitude
             </span>
-            <span
-              class="text-xs text-gray-500 dark:text-gray-400 font-medium tracking-wide"
-            >
+            <span class="text-xs text-gray-500 font-medium tracking-wide">
               Discover Experiences
             </span>
           </div>
@@ -53,7 +51,7 @@
             </router-link>
 
             <div
-              class="flex items-center space-x-6 border-l border-gray-200/50 dark:border-gray-700/50 pl-8 ml-4"
+              class="flex items-center space-x-6 border-l border-gray-200/50 pl-8 ml-4"
             >
               <!-- Enhanced Avatar -->
               <div class="flex items-center space-x-4 group cursor-pointer">
@@ -69,15 +67,11 @@
                   </div>
                 </div>
                 <div class="hidden xl:block leading-tight">
-                  <p
-                    class="text-sm font-bold text-gray-900 dark:text-white tracking-tight"
-                  >
+                  <p class="text-sm font-bold text-gray-900 tracking-tight">
                     {{ authStore.currentUser?.first_name }}
                     {{ authStore.currentUser?.last_name }}
                   </p>
-                  <p
-                    class="text-xs text-gray-500 dark:text-gray-400 font-medium tracking-wide"
-                  >
+                  <p class="text-xs text-gray-500 font-medium tracking-wide">
                     {{ authStore.currentUser?.email }}
                   </p>
                 </div>
@@ -117,10 +111,10 @@
         <!-- Enhanced Mobile Menu Button -->
         <button
           @click="mobileMenuOpen = !mobileMenuOpen"
-          class="lg:hidden p-3 rounded-2xl bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm border border-gray-200/30 dark:border-gray-700/30 hover:bg-white/80 dark:hover:bg-gray-800/80 transition-all duration-300 shadow-lg hover:shadow-xl"
+          class="lg:hidden p-3 rounded-2xl bg-white/50 backdrop-blur-sm border border-gray-200/30 hover:bg-white/80 transition-all duration-300 shadow-lg hover:shadow-xl"
         >
           <svg
-            class="w-6 h-6 text-gray-700 dark:text-gray-200"
+            class="w-6 h-6 text-gray-700"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -147,7 +141,7 @@
       <transition name="slide-down">
         <div
           v-if="mobileMenuOpen"
-          class="lg:hidden py-6 border-t border-gray-200/30 dark:border-gray-700/30 bg-white/90 dark:bg-gray-900/95 backdrop-blur-xl rounded-b-3xl shadow-2xl mt-2"
+          class="lg:hidden py-6 border-t border-gray-200/30 bg-white/90 backdrop-blur-xl rounded-b-3xl shadow-2xl mt-2"
         >
           <div class="flex flex-col space-y-2">
             <router-link
@@ -214,7 +208,7 @@
               </router-link>
               <button
                 @click="handleLogout"
-                class="mobile-nav-link-enhanced text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+                class="mobile-nav-link-enhanced text-red-600 hover:bg-red-50"
               >
                 <svg
                   class="w-5 h-5 mr-3"
@@ -299,64 +293,43 @@ const handleLogout = async () => {
 </script>
 
 <style scoped>
-/* Enhanced Desktop Navigation Links */
 .nav-link-desktop {
-  @apply relative px-1 py-2 text-gray-700 dark:text-gray-200 font-semibold text-[15px] tracking-wide transition-all duration-300;
+  @apply relative px-1 py-2 text-gray-700 font-semibold text-[16px] tracking-wide transition-all duration-300;
 }
-
 .nav-link-desktop::before {
   content: "";
   @apply absolute inset-x-0 -bottom-1 h-0.5 bg-gradient-to-r from-primary-500 to-fuchsia-500 rounded-full transform scale-x-0 transition-transform duration-300;
 }
-
-.nav-link-desktop:hover::before {
-  @apply scale-x-100;
-}
-
+.nav-link-desktop:hover::before,
 .nav-link-desktop.router-link-active::before {
   @apply scale-x-100;
 }
 
-/* Enhanced Buttons */
 .btn-primary-enhanced {
-  @apply relative px-8 py-3 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white rounded-2xl font-bold shadow-2xl shadow-primary-500/25 hover:shadow-primary-500/40 hover:scale-105 transition-all duration-300 overflow-hidden;
+  @apply relative px-8 py-3 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white rounded-2xl font-bold shadow-2xl hover:shadow-primary-500/40 hover:scale-105 transition-all duration-300 overflow-hidden;
 }
-
-.btn-primary-enhanced::before {
-  content: "";
-  @apply absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300;
-}
-
 .btn-secondary-enhanced {
-  @apply px-7 py-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-2xl font-bold hover:border-primary-400 dark:hover:border-primary-500 hover:text-primary-600 dark:hover:text-primary-400 transition-all duration-300 hover:scale-105;
+  @apply px-7 py-3 border-2 border-gray-300 text-gray-700 rounded-2xl font-bold hover:border-primary-400 hover:text-primary-600 transition-all duration-300 hover:scale-105;
 }
-
 .btn-logout {
-  @apply flex items-center px-5 py-2.5 text-red-600 dark:text-red-400 border-2 border-red-200 dark:border-red-800 rounded-xl font-semibold hover:bg-red-50 dark:hover:bg-red-900/20 transition-all duration-300;
+  @apply flex items-center px-5 py-2.5 text-red-600 border-2 border-red-200 rounded-xl font-semibold hover:bg-red-50 transition-all duration-300;
 }
-
-/* Enhanced Mobile Navigation */
 .mobile-nav-link-enhanced {
-  @apply flex items-center mx-4 px-5 py-4 text-gray-700 dark:text-gray-200 hover:bg-gradient-to-r hover:from-primary-50 hover:to-fuchsia-50 dark:hover:from-gray-800 dark:hover:to-gray-800 rounded-2xl transition-all duration-300 font-semibold border-2 border-transparent hover:border-primary-100 dark:hover:border-gray-700;
+  @apply flex items-center mx-4 px-5 py-4 text-gray-700 hover:bg-gradient-to-r hover:from-primary-50 hover:to-fuchsia-50 rounded-2xl transition-all duration-300 font-semibold border-2 border-transparent hover:border-primary-100;
 }
 
-/* Enhanced Animations */
 .slide-down-enter-active {
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .slide-down-leave-active {
   transition: all 0.3s cubic-bezier(0.4, 0, 1, 1);
 }
-.slide-down-enter-from {
-  opacity: 0;
-  transform: translateY(-10px) scale(0.98);
-}
+.slide-down-enter-from,
 .slide-down-leave-to {
   opacity: 0;
   transform: translateY(-10px) scale(0.98);
 }
 
-/* Glass morphism enhancement */
 nav {
   background: linear-gradient(
     135deg,
@@ -364,13 +337,5 @@ nav {
     rgba(255, 255, 255, 0.6) 100%
   );
   backdrop-filter: blur(20px) saturate(180%);
-}
-
-.dark nav {
-  background: linear-gradient(
-    135deg,
-    rgba(17, 24, 39, 0.9) 0%,
-    rgba(17, 24, 39, 0.7) 100%
-  );
 }
 </style>

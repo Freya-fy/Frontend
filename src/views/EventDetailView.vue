@@ -260,6 +260,8 @@ const fetchEvent = async () => {
   loading.value = true;
   try {
     const response = await api.getEvent(route.params.id);
+    console.log(`✅ API 响应成功: GET /events/${route.params.id}`);
+    console.log("事件详情数据:", response.data);
     event.value = response.data;
   } catch (error) {
     console.error("❌ Failed to fetch event:", error);

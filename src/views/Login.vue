@@ -20,7 +20,7 @@
     <div class="max-w-md w-full mx-4">
       <!-- Enhanced Card -->
       <div
-        class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 dark:border-gray-800/50 p-8 relative overflow-hidden"
+        class="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 p-8 relative overflow-hidden"
       >
         <!-- Card Background Pattern -->
         <div
@@ -38,9 +38,7 @@
               <div
                 class="absolute inset-0 bg-gradient-to-r from-primary-500 to-purple-600 rounded-2xl blur opacity-75"
               ></div>
-              <div
-                class="relative bg-white dark:bg-gray-900 p-3 rounded-2xl shadow-lg"
-              >
+              <div class="relative bg-white p-3 rounded-2xl shadow-lg">
                 <svg
                   class="w-8 h-8 text-primary-600"
                   fill="none"
@@ -63,7 +61,7 @@
           >
             Welcome Back
           </h2>
-          <p class="text-gray-600 dark:text-gray-400 font-medium tracking-wide">
+          <p class="text-gray-600 font-medium tracking-wide">
             Continue your journey with Eventitude
           </p>
         </div>
@@ -74,12 +72,12 @@
           <div class="group">
             <div class="flex items-center justify-between mb-3">
               <label
-                class="block text-sm font-semibold text-gray-700 dark:text-gray-300 tracking-wide"
+                class="block text-sm font-semibold text-gray-700 tracking-wide"
               >
                 Email Address
               </label>
               <span
-                class="text-xs text-gray-500 dark:text-gray-400 opacity-0 group-focus-within:opacity-100 transition-opacity"
+                class="text-xs text-gray-500 opacity-0 group-focus-within:opacity-100 transition-opacity"
                 >Required</span
               >
             </div>
@@ -118,12 +116,12 @@
           <div class="group">
             <div class="flex items-center justify-between mb-3">
               <label
-                class="block text-sm font-semibold text-gray-700 dark:text-gray-300 tracking-wide"
+                class="block text-sm font-semibold text-gray-700 tracking-wide"
               >
                 Password
               </label>
               <span
-                class="text-xs text-gray-500 dark:text-gray-400 opacity-0 group-focus-within:opacity-100 transition-opacity"
+                class="text-xs text-gray-500 opacity-0 group-focus-within:opacity-100 transition-opacity"
                 >Required</span
               >
             </div>
@@ -155,7 +153,7 @@
               <button
                 type="button"
                 @click="showPassword = !showPassword"
-                class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
               >
                 <svg
                   class="w-5 h-5"
@@ -192,16 +190,14 @@
             </div>
           </div>
 
-          <!-- Remember & Forgot -->
+          <!-- Remember -->
           <div class="flex items-center justify-between">
             <label class="flex items-center space-x-3 cursor-pointer">
               <div class="relative">
                 <input type="checkbox" class="checkbox-enhanced" />
                 <div class="checkmark"></div>
               </div>
-              <span class="text-sm text-gray-700 dark:text-gray-300 font-medium"
-                >Remember me</span
-              >
+              <span class="text-sm text-gray-700 font-medium">Remember me</span>
             </label>
           </div>
 
@@ -209,7 +205,7 @@
           <transition name="slide-fade">
             <div
               v-if="errorMessage"
-              class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl flex items-start space-x-3"
+              class="p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start space-x-3"
             >
               <svg
                 class="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0"
@@ -224,7 +220,7 @@
                   d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              <p class="text-red-700 dark:text-red-400 text-sm font-medium">
+              <p class="text-red-700 text-sm font-medium">
                 {{ errorMessage }}
               </p>
             </div>
@@ -260,9 +256,7 @@
         </form>
 
         <!-- Register Link -->
-        <p
-          class="text-center text-gray-600 dark:text-gray-400 font-medium mt-6"
-        >
+        <p class="text-center text-gray-600 font-medium mt-6">
           New to Eventitude?
           <router-link
             to="/register"
@@ -312,11 +306,11 @@ const handleLogin = async () => {
 
 <style scoped>
 .input-field-enhanced {
-  @apply w-full px-4 py-4 bg-white/80 dark:bg-gray-800/80 border-2 border-gray-200/60 dark:border-gray-700/60 rounded-2xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 dark:focus:border-primary-500 backdrop-blur-sm transition-all duration-300 font-medium placeholder-gray-400 dark:placeholder-gray-500;
+  @apply w-full px-4 py-4 bg-white/80 border-2 border-gray-200/60 rounded-2xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 backdrop-blur-sm transition-all duration-300 font-medium placeholder-gray-400;
 }
 
 .social-login-btn {
-  @apply flex items-center justify-center px-4 py-3 border-2 border-gray-200/60 dark:border-gray-700/60 rounded-2xl text-gray-700 dark:text-gray-300 font-medium hover:border-primary-400 dark:hover:border-primary-500 hover:text-primary-600 dark:hover:text-primary-400 transition-all duration-300 hover:scale-105;
+  @apply flex items-center justify-center px-4 py-3 border-2 border-gray-200/60 rounded-2xl text-gray-700 font-medium hover:border-primary-400 hover:text-primary-600 transition-all duration-300 hover:scale-105;
 }
 
 .checkbox-enhanced {
@@ -324,7 +318,7 @@ const handleLogin = async () => {
 }
 
 .checkbox-enhanced + .checkmark {
-  @apply w-5 h-5 border-2 border-gray-300 dark:border-gray-600 rounded-lg flex items-center justify-center transition-all duration-200;
+  @apply w-5 h-5 border-2 border-gray-300 rounded-lg flex items-center justify-center transition-all duration-200;
 }
 
 .checkbox-enhanced:checked + .checkmark {
