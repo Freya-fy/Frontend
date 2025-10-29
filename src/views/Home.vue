@@ -191,7 +191,7 @@
           @click="handleTabChange(tab.value)"
           :class="[
             'flex-1 px-4 py-3 rounded-xl font-semibold transition-all duration-200 text-center',
-            'min-w-0 truncate', // 防止文字溢出
+            'min-w-0 truncate',
             activeTab === tab.value
               ? 'bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white shadow-lg transform scale-105'
               : 'bg-white text-gray-700 hover:bg-gray-50 hover:shadow-md border border-gray-200',

@@ -34,6 +34,12 @@ const routes = [
     name: "EventDetail",
     component: () => import("../views/EventDetailView.vue"),
   },
+  {
+    path: "/profile",
+    name: "Profile",
+    component: () => import("../views/Profile.vue"),
+    meta: { requiresAuth: true },
+  },
 ];
 
 const router = createRouter({

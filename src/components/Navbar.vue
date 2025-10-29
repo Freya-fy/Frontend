@@ -49,6 +49,9 @@
             <router-link to="/attending" class="nav-link-desktop">
               <span class="relative z-10">Attending</span>
             </router-link>
+            <router-link to="/profile" class="nav-link-desktop">
+              <span class="relative z-10">Profile</span>
+            </router-link>
 
             <div
               class="flex items-center space-x-6 border-l border-gray-200/50 pl-8 ml-4"
@@ -164,7 +167,6 @@
               </svg>
               Explore Events
             </router-link>
-
             <template v-if="authStore.isAuthenticated">
               <router-link
                 to="/my-events"
@@ -205,6 +207,26 @@
                   />
                 </svg>
                 Attending
+              </router-link>
+              <router-link
+                to="/profile"
+                class="mobile-nav-link-enhanced"
+                @click="mobileMenuOpen = false"
+              >
+                <svg
+                  class="w-5 h-5 mr-3"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                  />
+                </svg>
+                Profile
               </router-link>
               <button
                 @click="handleLogout"
