@@ -47,24 +47,14 @@
             {{ event.name }}
           </h1>
 
-          <!-- Status Badge -->
+          <!-- ✅ 优化后的状态标签 -->
           <span
             :class="[
-              'px-5 py-2 rounded-full text-sm font-semibold shadow-sm',
-              isRegistrationOpen
-                ? 'bg-green-100 text-green-700'
-                : event.close_registration === -1
-                ? 'bg-orange-100 text-orange-700'
-                : 'bg-gray-200 text-gray-600',
+              'px-5 py-2 rounded-full text-sm font-semibold shadow-sm whitespace-nowrap',
+              statusConfig.class,
             ]"
           >
-            {{
-              isRegistrationOpen
-                ? "🟢 Registration Open"
-                : event.close_registration === -1
-                ? "🟠 Archived"
-                : "🔴 Closed"
-            }}
+            {{ statusConfig.text }}
           </span>
         </div>
 
@@ -100,7 +90,7 @@
           <InfoItem
             icon="clock"
             label="Registration Closes"
-            :value="formatDate(event.close_registration)"
+            :value="registrationCloseText"
           />
         </div>
 
@@ -119,17 +109,51 @@
           v-if="authStore.isAuthenticated"
           class="flex flex-col sm:flex-row gap-4 mt-8"
         >
-          <button
-            v-if="!isCreator && isRegistrationOpen && !isRegistered"
-            @click="handleRegister"
-            :disabled="registering"
-            class="flex-1 px-6 py-3 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg hover:scale-[1.02] transition-all disabled:opacity-60"
-          >
-            {{ registering ? "Registering..." : "Register for Event" }}
-          </button>
-
+          <!-- ✅ 手动归档状态 - 非创建者不显示任何操作按钮 -->
           <div
-            v-if="!isCreator && isRegistered"
+            v-if="!isCreator && isManuallyArchived"
+            class="flex-1 px-6 py-3 bg-gray-100 text-gray-700 rounded-xl font-medium text-center"
+          >
+            <svg
+              class="w-5 h-5 inline-block mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
+              />
+            </svg>
+            This event has been archived
+          </div>
+
+          <!-- ✅ 事件已过期 -->
+          <div
+            v-else-if="!isCreator && isEventPast"
+            class="flex-1 px-6 py-3 bg-gray-100 text-gray-700 rounded-xl font-medium text-center"
+          >
+            <svg
+              class="w-5 h-5 inline-block mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            This event has ended
+          </div>
+
+          <!-- ✅ 已注册 -->
+          <div
+            v-else-if="!isCreator && isRegistered"
             class="flex-1 px-6 py-3 bg-green-100 text-green-700 rounded-xl font-medium text-center flex items-center justify-center"
           >
             <svg
@@ -148,22 +172,114 @@
             You are registered
           </div>
 
-          <button
-            v-if="isCreator"
-            @click="showEditModal = true"
-            class="flex-1 px-6 py-3 border-2 border-primary-600 text-primary-700 rounded-xl font-semibold hover:bg-primary-50 transition-all"
+          <!-- ✅ 满员 -->
+          <div
+            v-else-if="!isCreator && isAtCapacity"
+            class="flex-1 px-6 py-3 bg-red-100 text-red-700 rounded-xl font-medium text-center"
           >
-            Edit Event
+            <svg
+              class="w-5 h-5 inline-block mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              />
+            </svg>
+            Event is at full capacity
+          </div>
+
+          <!-- ✅ 注册已关闭 -->
+          <div
+            v-else-if="!isCreator && isRegistrationClosed"
+            class="flex-1 px-6 py-3 bg-orange-100 text-orange-700 rounded-xl font-medium text-center"
+          >
+            <svg
+              class="w-5 h-5 inline-block mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+              />
+            </svg>
+            Registration is closed
+          </div>
+
+          <!-- ✅ 注册按钮 -->
+          <button
+            v-else-if="!isCreator && isRegistrationOpen"
+            @click="handleRegister"
+            :disabled="registering"
+            class="flex-1 px-6 py-3 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg hover:scale-[1.02] transition-all disabled:opacity-60"
+          >
+            {{ registering ? "Registering..." : "Register for Event" }}
           </button>
 
-          <button
-            v-if="isCreator"
-            @click="handleDelete"
-            :disabled="deleting"
-            class="flex-1 px-6 py-3 border-2 border-red-600 text-red-600 rounded-xl font-semibold hover:bg-red-50 transition-all disabled:opacity-60"
+          <!-- ✅ 创建者操作按钮 -->
+          <template v-if="isCreator">
+            <!-- 未归档：显示编辑和归档按钮 -->
+            <template v-if="!isManuallyArchived">
+              <button
+                @click="showEditModal = true"
+                class="flex-1 px-6 py-3 border-2 border-primary-600 text-primary-700 rounded-xl font-semibold hover:bg-primary-50 transition-all"
+              >
+                Edit Event
+              </button>
+
+              <button
+                @click="handleArchive"
+                :disabled="deleting"
+                class="flex-1 px-6 py-3 border-2 border-red-600 text-red-600 rounded-xl font-semibold hover:bg-red-50 transition-all disabled:opacity-60"
+              >
+                {{ deleting ? "Archiving..." : "Archive Event" }}
+              </button>
+            </template>
+
+            <!-- 已归档：显示已归档状态 -->
+            <div
+              v-else
+              class="flex-1 px-6 py-3 bg-gray-400 text-white rounded-xl font-semibold text-center cursor-not-allowed"
+            >
+              <svg
+                class="w-5 h-5 inline-block mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
+                />
+              </svg>
+              Event Archived
+            </div>
+          </template>
+        </div>
+
+        <!-- ✅ 未登录用户提示 -->
+        <div
+          v-else-if="
+            !authStore.isAuthenticated && !isManuallyArchived && !isEventPast
+          "
+          class="mt-8 text-center"
+        >
+          <router-link
+            to="/login"
+            class="inline-block px-8 py-3 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg hover:scale-[1.02] transition-all"
           >
-            {{ deleting ? "Deleting..." : "Delete Event" }}
-          </button>
+            Login to Register
+          </router-link>
         </div>
       </div>
     </div>
@@ -237,11 +353,48 @@ const registering = ref(false);
 const deleting = ref(false);
 const showEditModal = ref(false);
 
+// ✅ 状态计算属性 - 按优先级定义
+
+// 手动归档状态
+const isManuallyArchived = computed(() => {
+  return event.value?.close_registration === -1;
+});
+
+// 事件已过期
+const isEventPast = computed(() => {
+  if (!event.value) return false;
+  return event.value.start <= Date.now();
+});
+
+// 注册已关闭（但不是手动归档）
+const isRegistrationClosed = computed(() => {
+  if (!event.value || isManuallyArchived.value) return false;
+  const closeTime = event.value.close_registration;
+  return closeTime > 0 && closeTime <= Date.now();
+});
+
+// 满员
+const isAtCapacity = computed(() => {
+  if (!event.value) return false;
+  return event.value.number_attending >= event.value.max_attendees;
+});
+
+// 注册开放
+const isRegistrationOpen = computed(() => {
+  if (!event.value || isManuallyArchived.value || isEventPast.value)
+    return false;
+  if (isRegistrationClosed.value || isAtCapacity.value) return false;
+  const closeTime = event.value.close_registration;
+  return closeTime === 0 || closeTime > Date.now();
+});
+
+// 是否已注册
 const isRegistered = computed(() => {
   if (!authStore.currentUser || !event.value) return false;
   return event.value.is_registered === true;
 });
 
+// 是否是创建者
 const isCreator = computed(() => {
   return (
     authStore.currentUser &&
@@ -250,12 +403,65 @@ const isCreator = computed(() => {
   );
 });
 
-const isRegistrationOpen = computed(() => {
-  if (!event.value) return false;
-  if (event.value.close_registration === -1) return false;
-  return event.value.close_registration > Date.now();
+// ✅ 统一的状态配置
+const statusConfig = computed(() => {
+  if (!event.value) return { text: "", class: "" };
+
+  // 优先级1: 手动归档
+  if (isManuallyArchived.value) {
+    return {
+      text: "🔒 Archived",
+      class: "bg-gray-500 text-white",
+    };
+  }
+
+  // 优先级2: 事件已过期
+  if (isEventPast.value) {
+    return {
+      text: "⏰ Event Ended",
+      class: "bg-gray-400 text-white",
+    };
+  }
+
+  // 优先级3: 满员
+  if (isAtCapacity.value) {
+    return {
+      text: "🔴 Full",
+      class: "bg-red-500 text-white",
+    };
+  }
+
+  // 优先级4: 注册已关闭
+  if (isRegistrationClosed.value) {
+    return {
+      text: "🔴 Registration Closed",
+      class: "bg-red-100 text-red-700",
+    };
+  }
+
+  // 优先级5: 注册开放
+  return {
+    text: "🟢 Open for Registration",
+    class: "bg-green-100 text-green-700",
+  };
 });
 
+// ✅ 注册关闭时间文本
+const registrationCloseText = computed(() => {
+  if (!event.value) return "TBD";
+
+  if (isManuallyArchived.value) {
+    return "Archived by creator";
+  }
+
+  if (event.value.close_registration === 0) {
+    return "Open until event starts";
+  }
+
+  return formatDate(event.value.close_registration);
+});
+
+// 获取事件详情
 const fetchEvent = async () => {
   loading.value = true;
   try {
@@ -265,12 +471,18 @@ const fetchEvent = async () => {
     event.value = response.data;
   } catch (error) {
     console.error("❌ Failed to fetch event:", error);
-    alert("Failed to load event details");
+    if (error.response?.status === 404) {
+      alert("Event not found");
+      router.push("/");
+    } else {
+      alert("Failed to load event details");
+    }
   } finally {
     loading.value = false;
   }
 };
 
+// 注册事件
 const handleRegister = async () => {
   registering.value = true;
   try {
@@ -290,27 +502,38 @@ const handleRegister = async () => {
   }
 };
 
-const handleDelete = async () => {
-  if (!confirm("Are you sure you want to delete this event?")) return;
+// ✅ 归档事件（修改为 Archive 而不是 Delete）
+const handleArchive = async () => {
+  if (
+    !confirm(
+      "Are you sure you want to archive this event? This action cannot be undone."
+    )
+  ) {
+    return;
+  }
+
   deleting.value = true;
   try {
     await api.deleteEvent(event.value.event_id);
-    alert("Event deleted successfully");
-    router.push("/my-events");
+    alert("Event archived successfully");
+    // 刷新页面以显示归档状态
+    await fetchEvent();
   } catch (error) {
-    console.error("❌ Delete error:", error);
-    alert(error.response?.data?.error_message || "Failed to delete event");
+    console.error("❌ Archive error:", error);
+    alert(error.response?.data?.error_message || "Failed to archive event");
   } finally {
     deleting.value = false;
   }
 };
 
+// 事件更新后刷新
 const handleEventUpdated = async () => {
   showEditModal.value = false;
   await fetchEvent();
   alert("Event updated successfully!");
 };
 
+// 格式化日期
 const formatDate = (timestamp) => {
   if (!timestamp || timestamp <= 0) return "TBD";
   const date = new Date(timestamp);

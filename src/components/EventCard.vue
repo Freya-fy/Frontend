@@ -64,7 +64,7 @@
           <span class="truncate">{{ event.location }}</span>
         </div>
 
-        <!-- Date - 修复：显示 TBD 如果时间无效 -->
+        <!-- Date -->
         <div class="flex items-center text-gray-700">
           <svg
             class="w-5 h-5 mr-2 text-gray-400"
@@ -102,7 +102,7 @@
           >
         </div>
 
-        <!-- Attendees - 修复：显示正确的人数 -->
+        <!-- Attendees -->
         <div class="flex items-center justify-between pt-3 border-t">
           <div class="flex items-center text-gray-700">
             <svg
@@ -124,24 +124,14 @@
             >
           </div>
 
-          <!-- Status Badge - 修复：正确判断状态 -->
+          <!-- ✅ 修复后的状态显示 -->
           <span
             :class="[
               'px-3 py-1 rounded-full text-xs font-medium',
-              isRegistrationOpen
-                ? 'bg-green-100 text-green-700'
-                : event.close_registration === -1
-                ? 'bg-orange-100 text-orange-700'
-                : 'bg-gray-100 text-gray-600',
+              eventStatus.class,
             ]"
           >
-            {{
-              isRegistrationOpen
-                ? "Open"
-                : event.close_registration === -1
-                ? "Archived"
-                : "Closed"
-            }}
+            {{ eventStatus.label }}
           </span>
         </div>
       </div>
@@ -159,18 +149,38 @@ const props = defineProps({
   },
 });
 
-// 修复：正确判断注册是否开放
-const isRegistrationOpen = computed(() => {
-  if (props.event.close_registration === -1) return false;
-  return props.event.close_registration > Date.now();
+// ✅ 修复：正确判断事件状态（基于毫秒）
+const eventStatus = computed(() => {
+  const nowMs = Date.now();
+  const startMs = props.event.start; // 毫秒
+  const closeMs = props.event.close_registration; // 毫秒
+
+  // 1. Archived：手动归档 OR 活动已过期
+  if (closeMs === -1 || startMs < nowMs) {
+    return { label: "Archived", class: "bg-gray-100 text-gray-600" };
+  }
+
+  // 2. Closed：注册已关闭但活动未开始
+  if (closeMs !== 0 && closeMs <= nowMs && startMs >= nowMs) {
+    return { label: "Closed", class: "bg-orange-100 text-orange-700" };
+  }
+
+  // 3. Open：注册开放中
+  if (closeMs === 0 || closeMs > nowMs) {
+    return { label: "Open", class: "bg-green-100 text-green-700" };
+  }
+
+  // 默认
+  return { label: "Unknown", class: "bg-gray-100 text-gray-600" };
 });
 
-// 修复：如果时间无效或为0，显示 TBD
+// ✅ 修复：格式化时间（timestamp 是毫秒）
 const formatDate = (timestamp) => {
   if (!timestamp || timestamp <= 0) {
     return "TBD";
   }
 
+  // timestamp 已经是毫秒，直接使用
   const date = new Date(timestamp);
 
   // 检查日期是否有效

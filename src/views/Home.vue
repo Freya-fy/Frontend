@@ -183,6 +183,25 @@
         </div>
       </div>
 
+      <!-- Tabs Navigation -->
+      <div class="flex gap-5 mb-8">
+        <button
+          v-for="tab in tabs"
+          :key="tab.value"
+          @click="handleTabChange(tab.value)"
+          :class="[
+            'flex-1 px-4 py-3 rounded-xl font-semibold transition-all duration-200 text-center',
+            'min-w-0 truncate', // 防止文字溢出
+            activeTab === tab.value
+              ? 'bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white shadow-lg transform scale-105'
+              : 'bg-white text-gray-700 hover:bg-gray-50 hover:shadow-md border border-gray-200',
+            !authStore.isAuthenticated && tab.requiresAuth ? 'hidden' : '',
+          ]"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
         <!-- Left sidebar: Category filter -->
         <div class="lg:col-span-1">
@@ -250,23 +269,6 @@
                   Search
                 </button>
               </div>
-
-              <!-- Status filters -->
-              <div class="flex flex-wrap gap-3">
-                <button
-                  v-for="status in statuses"
-                  :key="status.value"
-                  @click="handleStatusChange(status.value)"
-                  :class="[
-                    'px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 transform hover:scale-105',
-                    selectedStatus === status.value
-                      ? 'bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white shadow-lg'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:shadow-md',
-                  ]"
-                >
-                  {{ status.label }}
-                </button>
-              </div>
             </div>
           </div>
 
@@ -286,6 +288,12 @@
                 of
                 <span class="text-blue-800 font-bold">{{ events.length }}</span>
                 events
+                <span
+                  v-if="activeTab === 'past'"
+                  class="text-gray-500 text-sm ml-2"
+                >
+                  (Archived events are only visible to their creators)
+                </span>
               </p>
               <div class="flex items-center gap-2 text-sm text-gray-500">
                 <svg
@@ -348,14 +356,18 @@
               No events found
             </h3>
             <p class="text-gray-500 mb-8">
-              Try adjusting your search or filters to find more events
+              <span v-if="activeTab === 'past'">
+                You don't have any archived events yet.
+              </span>
+              <span v-else>
+                Try adjusting your search or filters to find more events
+              </span>
             </p>
             <button
               @click="
                 () => {
                   searchQuery = '';
                   selectedCategory = null;
-                  selectedStatus = '';
                   handleSearch();
                 }
               "
@@ -442,25 +454,25 @@
         </div>
       </div>
     </div>
+
+    <!-- Create Event Modal -->
+    <CreateEventModal
+      v-if="showCreateModal"
+      :draft="selectedDraft"
+      @close="handleCloseCreateModal"
+      @created="handleEventCreated"
+      @draft-used="handleDraftUsed"
+    />
+
+    <!-- Drafts Modal -->
+    <DraftsModal
+      v-if="showDraftsModal"
+      :show="showDraftsModal"
+      :drafts="eventDrafts"
+      @close="showDraftsModal = false"
+      @load="handleLoadDraft"
+    />
   </div>
-
-  <!-- Create Event Modal -->
-  <CreateEventModal
-    v-if="showCreateModal"
-    :draft="selectedDraft"
-    @close="handleCloseCreateModal"
-    @created="handleEventCreated"
-    @draft-used="handleDraftUsed"
-  />
-
-  <!-- Drafts Modal -->
-  <DraftsModal
-    v-if="showDraftsModal"
-    :show="showDraftsModal"
-    :drafts="eventDrafts"
-    @close="showDraftsModal = false"
-    @load="handleLoadDraft"
-  />
 </template>
 
 <script setup>
@@ -472,6 +484,7 @@ import EventCard from "../components/EventCard.vue";
 import CreateEventModal from "../components/CreateEventModal.vue";
 import CategoryFilter from "../components/CategoryFilter.vue";
 import DraftsModal from "../components/DraftsModal.vue";
+import { filterVisibleEvents } from "../utils/eventFilters";
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -481,7 +494,7 @@ const events = ref([]);
 const loading = ref(false);
 const searchQuery = ref("");
 const selectedCategory = ref(null);
-const selectedStatus = ref("");
+const activeTab = ref("all"); // 默认显示所有事件
 const showCreateModal = ref(false);
 const showDraftsModal = ref(false);
 
@@ -493,11 +506,18 @@ const eventDrafts = ref([]);
 const currentPage = ref(1);
 const itemsPerPage = 20;
 
-const statuses = [
-  { value: "", label: "All Events" },
-  { value: "OPEN", label: "Open for Registration" },
-  { value: "ARCHIVE", label: "Past Events" },
+// 选项卡定义
+const tabs = [
+  { value: "all", label: "All Events", requiresAuth: false },
+  { value: "open", label: "Open", requiresAuth: false },
+  { value: "closed", label: "Closed", requiresAuth: false },
+  { value: "my", label: "My Events", requiresAuth: true },
+  { value: "attending", label: "Attending", requiresAuth: true },
+  { value: "past", label: "Archived", requiresAuth: true },
 ];
+
+// ✅ 获取当前用户ID
+const currentUserId = computed(() => authStore.user?.user_id || null);
 
 // 计算分页数据
 const totalPages = computed(() =>
@@ -552,14 +572,29 @@ const fetchEvents = async () => {
 
     console.log("Starting to fetch all events...");
 
-    // 循环获取所有数据
+    // 根据当前选项卡设置不同的搜索参数
     while (hasMore) {
       const params = { limit, offset };
       if (searchQuery.value) params.q = searchQuery.value;
       if (selectedCategory.value) params.category_id = selectedCategory.value;
-      if (selectedStatus.value) params.status = selectedStatus.value;
 
-      console.log(`Fetching batch: offset=${offset}, limit=${limit}`);
+      // 根据选项卡设置不同的状态参数
+      if (activeTab.value === "open") {
+        params.status = "OPEN";
+      } else if (activeTab.value === "closed") {
+        params.status = "CLOSED";
+      } else if (activeTab.value === "my") {
+        params.status = "MY_EVENTS";
+      } else if (activeTab.value === "attending") {
+        params.status = "ATTENDING";
+      } else if (activeTab.value === "past") {
+        params.status = "ARCHIVE";
+      }
+      // "all" 选项卡不设置 status 参数
+
+      console.log(
+        `Fetching batch: offset=${offset}, limit=${limit}, status=${params.status}`
+      );
       const response = await api.searchEvents(params);
       const batch = response.data;
 
@@ -572,15 +607,42 @@ const fetchEvents = async () => {
       }
     }
 
-    events.value = allEvents;
+    // ✅ 前端过滤逻辑
+    const nowMs = Date.now();
+    let filteredEvents = allEvents;
+
+    // 对于 "all" 选项卡，需要过滤掉已归档和已过期的事件
+    if (activeTab.value === "all") {
+      // 在 All Events 中显示所有事件，包括归档的（但只对创建者可见）
+      filteredEvents = filterVisibleEvents(allEvents, currentUserId.value);
+    } else if (activeTab.value === "past") {
+      // Past Events 选项卡：只显示归档事件，且只对创建者可见
+      filteredEvents = allEvents.filter((event) => {
+        // 只显示当前用户的归档事件
+        return event.creator?.creator_id === currentUserId.value;
+      });
+    } else {
+      // 其他选项卡：应用正常的可见性规则
+      filteredEvents = filterVisibleEvents(allEvents, currentUserId.value);
+    }
+
+    events.value = filteredEvents;
     currentPage.value = 1;
-    console.log(`Successfully loaded ${events.value.length} events from API`);
+    console.log(
+      `Successfully loaded ${events.value.length} events from API (filtered from ${allEvents.length}) for tab: ${activeTab.value}`
+    );
   } catch (error) {
     console.error("Failed to fetch events:", error);
     events.value = [];
   } finally {
     loading.value = false;
   }
+};
+
+// 选项卡切换
+const handleTabChange = (tabValue) => {
+  activeTab.value = tabValue;
+  handleSearch();
 };
 
 // 搜索、筛选、分页逻辑
@@ -591,11 +653,6 @@ const handleEventCreated = () => {
   selectedDraft.value = null;
   loadDraftList();
   fetchEvents();
-};
-
-const handleStatusChange = (statusValue) => {
-  selectedStatus.value = statusValue;
-  handleSearch();
 };
 
 const handleCategorySelect = (categoryId) => {
@@ -685,21 +742,20 @@ onMounted(() => {
 });
 </script>
 
+<!-- 保持原有的样式不变 -->
 <style scoped>
-/* Premium button with layered effect */
+/* 保持所有原有的样式 */
 .btn-premium {
   @apply relative inline-flex items-center px-8 py-4 overflow-hidden rounded-xl transition-all duration-300 
          hover:shadow-2xl hover:-translate-y-1 active:translate-y-0 active:shadow-lg;
 }
 
-/* Glass morphism button */
 .btn-glass {
   @apply inline-flex items-center px-6 py-3 bg-white/20 backdrop-blur-md border-2 border-white/30 text-white rounded-xl font-semibold 
          hover:bg-white/30 hover:border-white/50 transition-all duration-300 shadow-lg hover:shadow-2xl 
          hover:-translate-y-1 active:translate-y-0 active:shadow-lg;
 }
 
-/* Floating animation */
 @keyframes float {
   0%,
   100% {
@@ -729,7 +785,6 @@ onMounted(() => {
   animation-delay: 1s;
 }
 
-/* Floating particles for drafts button */
 @keyframes float-particle-1 {
   0%,
   100% {
@@ -780,7 +835,6 @@ onMounted(() => {
   animation-delay: 0.4s;
 }
 
-/* Ping once animation for click effect */
 @keyframes ping-once {
   0% {
     transform: scale(1);
@@ -796,7 +850,6 @@ onMounted(() => {
   animation: ping-once 0.6s cubic-bezier(0, 0, 0.2, 1);
 }
 
-/* Subtle bounce for badge */
 @keyframes bounce-subtle {
   0%,
   100% {
@@ -811,12 +864,10 @@ onMounted(() => {
   animation: bounce-subtle 2s ease-in-out infinite;
 }
 
-/* Smooth scroll behavior */
 html {
   scroll-behavior: smooth;
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
 }

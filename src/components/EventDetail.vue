@@ -48,23 +48,15 @@
             </p>
           </div>
         </div>
+
+        <!-- ✅ 优化后的状态标签 - 使用计算属性 -->
         <span
           :class="[
             'px-4 py-2 rounded-full text-sm font-medium',
-            isOpen
-              ? 'bg-green-100 text-green-700'
-              : event.close_registration === -1
-              ? 'bg-orange-100 text-orange-700'
-              : 'bg-gray-100 text-gray-600',
+            statusConfig.class,
           ]"
         >
-          {{
-            isOpen
-              ? "🟢 Open"
-              : event.close_registration === -1
-              ? "🟠 Archived"
-              : "🔴 Closed"
-          }}
+          {{ statusConfig.text }}
         </span>
       </div>
 
@@ -175,11 +167,7 @@
               Registration Closes
             </p>
             <p class="font-medium text-gray-900">
-              {{
-                event.close_registration === -1
-                  ? "Closed"
-                  : formatDate(event.close_registration)
-              }}
+              {{ registrationCloseText }}
             </p>
           </div>
         </div>
@@ -261,11 +249,72 @@ const props = defineProps({
   },
 });
 
+// ✅ 手动归档状态
+const isManuallyArchived = computed(() => {
+  return props.event.close_registration === -1;
+});
+
+// ✅ 事件已过期
+const isEventPast = computed(() => {
+  return props.event.start <= Date.now();
+});
+
+// ✅ 注册已关闭（但不是手动归档）
+const isRegistrationClosed = computed(() => {
+  if (isManuallyArchived.value) return false;
+  const closeTime = props.event.close_registration;
+  return closeTime > 0 && closeTime <= Date.now();
+});
+
+// ✅ 注册开放
 const isOpen = computed(() => {
-  return (
-    props.event.close_registration !== -1 &&
-    props.event.close_registration > Date.now()
-  );
+  if (isManuallyArchived.value || isEventPast.value) return false;
+  const closeTime = props.event.close_registration;
+  return closeTime === 0 || closeTime > Date.now();
+});
+
+// ✅ 统一的状态配置（按优先级）
+const statusConfig = computed(() => {
+  // 优先级1: 手动归档
+  if (isManuallyArchived.value) {
+    return {
+      text: "🔒 Archived",
+      class: "bg-gray-500 text-white",
+    };
+  }
+
+  // 优先级2: 事件已过期
+  if (isEventPast.value) {
+    return {
+      text: "⏰ Event Ended",
+      class: "bg-gray-400 text-white",
+    };
+  }
+
+  // 优先级3: 注册已关闭
+  if (isRegistrationClosed.value) {
+    return {
+      text: "🔴 Registration Closed",
+      class: "bg-red-100 text-red-700",
+    };
+  }
+
+  // 优先级4: 注册开放
+  return {
+    text: "🟢 Open for Registration",
+    class: "bg-green-100 text-green-700",
+  };
+});
+
+// ✅ 注册关闭时间文本
+const registrationCloseText = computed(() => {
+  if (isManuallyArchived.value) {
+    return "Archived by creator";
+  }
+  if (props.event.close_registration === 0) {
+    return "Open until event starts";
+  }
+  return formatDate(props.event.close_registration);
 });
 
 const attendancePercentage = computed(() => {
