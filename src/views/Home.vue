@@ -184,22 +184,27 @@
       </div>
 
       <!-- Tabs Navigation -->
-      <div class="flex gap-5 mb-8">
-        <button
-          v-for="tab in tabs"
-          :key="tab.value"
-          @click="handleTabChange(tab.value)"
-          :class="[
-            'flex-1 px-4 py-3 rounded-xl font-semibold transition-all duration-200 text-center',
-            'min-w-0 truncate',
-            activeTab === tab.value
-              ? 'bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white shadow-lg transform scale-105'
-              : 'bg-white text-gray-700 hover:bg-gray-50 hover:shadow-md border border-gray-200',
-            !authStore.isAuthenticated && tab.requiresAuth ? 'hidden' : '',
-          ]"
-        >
-          {{ tab.label }}
-        </button>
+      <div class="mb-8 w-full">
+        <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+          <button
+            v-for="tab in tabs"
+            :key="tab.value"
+            @click="handleTabChange(tab.value)"
+            :class="[
+              'w-full sm:flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-semibold transition-all duration-200',
+              'text-sm sm:text-base text-center',
+              'overflow-hidden',
+              activeTab === tab.value
+                ? 'bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white shadow-lg sm:transform sm:scale-105'
+                : 'bg-white text-gray-700 hover:bg-gray-50 hover:shadow-md border border-gray-200',
+              !authStore.isAuthenticated && tab.requiresAuth ? 'hidden' : '',
+            ]"
+          >
+            <span class="block truncate px-1">
+              {{ tab.label }}
+            </span>
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
