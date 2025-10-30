@@ -22,11 +22,11 @@
     </div>
 
     <div class="max-w-lg w-full mx-4">
-      <!-- Card -->
+      <!-- Enhanced Card -->
       <div
         class="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 p-8 relative overflow-hidden"
       >
-        <!-- Background Elements -->
+        <!-- Card Background Elements -->
         <div
           class="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-primary-500/5 to-purple-600/5 rounded-full -translate-y-20 translate-x-20"
         ></div>
@@ -36,7 +36,7 @@
 
         <!-- Header -->
         <div class="text-center mb-10 relative z-10">
-          <!-- Logo -->
+          <!-- Animated Logo -->
           <div class="flex justify-center mb-6">
             <div class="relative">
               <div
@@ -106,6 +106,9 @@
                   class="input-field-enhanced pl-12 pr-4"
                   placeholder="John"
                 />
+                <div
+                  class="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary-500 to-purple-600 opacity-0 group-focus-within:opacity-100 transition-opacity -z-10 blur-sm"
+                ></div>
               </div>
             </div>
 
@@ -141,11 +144,14 @@
                   class="input-field-enhanced pl-12 pr-4"
                   placeholder="Doe"
                 />
+                <div
+                  class="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary-500 to-purple-600 opacity-0 group-focus-within:opacity-100 transition-opacity -z-10 blur-sm"
+                ></div>
               </div>
             </div>
           </div>
 
-          <!-- Email -->
+          <!-- Email Field -->
           <div class="group">
             <label
               class="block text-sm font-semibold text-gray-700 mb-3 tracking-wide"
@@ -177,10 +183,13 @@
                 class="input-field-enhanced pl-12 pr-4"
                 placeholder="your@email.com"
               />
+              <div
+                class="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary-500 to-purple-600 opacity-0 group-focus-within:opacity-100 transition-opacity -z-10 blur-sm"
+              ></div>
             </div>
           </div>
 
-          <!-- Password -->
+          <!-- Password Field -->
           <div class="group">
             <label
               class="block text-sm font-semibold text-gray-700 mb-3 tracking-wide"
@@ -216,7 +225,7 @@
               <button
                 type="button"
                 @click="showPassword = !showPassword"
-                class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+                class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600transition-colors"
               >
                 <svg
                   class="w-5 h-5"
@@ -247,20 +256,182 @@
                   />
                 </svg>
               </button>
+              <div
+                class="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary-500 to-purple-600 opacity-0 group-focus-within:opacity-100 transition-opacity -z-10 blur-sm"
+              ></div>
+            </div>
+
+            <!-- Password Requirements -->
+            <div
+              class="mt-4 p-4 bg-gradient-to-br from-gray-50 to-white rounded-2xl border border-gray-200/50"
+            >
+              <p
+                class="text-sm font-semibold text-gray-700 mb-3 flex items-center"
+              >
+                <svg
+                  class="w-4 h-4 mr-2 text-primary-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  />
+                </svg>
+                Password Requirements
+              </p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                <div
+                  class="flex items-center"
+                  :class="
+                    passwordRequirements.length
+                      ? 'text-green-600'
+                      : 'text-gray-500'
+                  "
+                >
+                  <span class="w-2 h-2 rounded-full bg-current mr-2"></span>
+                  At least 8 characters
+                </div>
+                <div
+                  class="flex items-center"
+                  :class="
+                    passwordRequirements.uppercase
+                      ? 'text-green-600'
+                      : 'text-gray-500'
+                  "
+                >
+                  <span class="w-2 h-2 rounded-full bg-current mr-2"></span>
+                  1 uppercase letter
+                </div>
+                <div
+                  class="flex items-center"
+                  :class="
+                    passwordRequirements.lowercase
+                      ? 'text-green-600'
+                      : 'text-gray-500'
+                  "
+                >
+                  <span class="w-2 h-2 rounded-full bg-current mr-2"></span>
+                  1 lowercase letter
+                </div>
+                <div
+                  class="flex items-center"
+                  :class="
+                    passwordRequirements.number
+                      ? 'text-green-600'
+                      : 'text-gray-500'
+                  "
+                >
+                  <span class="w-2 h-2 rounded-full bg-current mr-2"></span>
+                  1 number
+                </div>
+                <div
+                  class="flex items-center"
+                  :class="
+                    passwordRequirements.special
+                      ? 'text-green-600'
+                      : 'text-gray-500'
+                  "
+                >
+                  <span class="w-2 h-2 rounded-full bg-current mr-2"></span>
+                  1 special character
+                </div>
+              </div>
+
+              <div class="mt-3 pt-3 border-t border-gray-200/50">
+                <p class="text-xs text-gray-600">
+                  <span class="font-medium">Example:</span>
+                  <code
+                    class="bg-gray-100 px-2 py-1 rounded-lg ml-2 font-mono text-green-600"
+                    >Hello123!</code
+                  >
+                </p>
+              </div>
             </div>
           </div>
 
-          <!-- Submit -->
+          <!-- Messages -->
+          <transition name="slide-fade">
+            <div
+              v-if="errorMessage"
+              class="p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start space-x-3"
+            >
+              <svg
+                class="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              <p class="text-red-700 text-sm font-medium">
+                {{ errorMessage }}
+              </p>
+            </div>
+          </transition>
+
+          <transition name="slide-fade">
+            <div
+              v-if="successMessage"
+              class="p-4 bg-green-50 border border-green-200 rounded-2xl flex items-start space-x-3"
+            >
+              <svg
+                class="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              <p class="text-green-700 text-sm font-medium">
+                {{ successMessage }}
+              </p>
+            </div>
+          </transition>
+
+          <!-- Submit Button -->
           <button
             type="submit"
             :disabled="loading"
-            class="w-full py-4 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white rounded-2xl font-bold shadow-2xl hover:shadow-primary-500/40 transform hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-50"
+            class="w-full py-4 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white rounded-2xl font-bold shadow-2xl shadow-primary-500/25 hover:shadow-primary-500/40 transform hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-50 disabled:transform-none disabled:hover:shadow-none relative overflow-hidden group"
           >
-            {{ loading ? "Creating your account..." : "Create Account" }}
+            <div
+              class="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            ></div>
+            <span class="relative z-10 flex items-center justify-center">
+              <svg
+                v-if="loading"
+                class="w-5 h-5 mr-2 animate-spin"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
+              </svg>
+              {{ loading ? "Creating your account..." : "Create Account" }}
+            </span>
           </button>
         </form>
 
-        <!-- Login link -->
+        <!-- Login Link -->
         <p class="text-center mt-8 text-gray-600 font-medium">
           Already have an account?
           <router-link
@@ -276,13 +447,16 @@
 </template>
 
 <script setup>
-import { ref, reactive } from "vue";
+import { ref, reactive, computed } from "vue";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "../store";
 
 const router = useRouter();
 const authStore = useAuthStore();
+
 const loading = ref(false);
+const errorMessage = ref("");
+const successMessage = ref("");
 const showPassword = ref(false);
 
 const formData = reactive({
@@ -292,13 +466,55 @@ const formData = reactive({
   password: "",
 });
 
+// Password requirements checker
+const passwordRequirements = computed(() => {
+  return {
+    length: formData.password.length >= 8,
+    uppercase: /[A-Z]/.test(formData.password),
+    lowercase: /[a-z]/.test(formData.password),
+    number: /\d/.test(formData.password),
+    special: /[!@#$%^&*]/.test(formData.password),
+  };
+});
+
 const handleRegister = async () => {
   loading.value = true;
+  errorMessage.value = "";
+  successMessage.value = "";
+
+  // Validate names
+  if (formData.first_name.trim().length < 1) {
+    errorMessage.value = "First name is required";
+    loading.value = false;
+    return;
+  }
+
+  if (formData.last_name.trim().length < 1) {
+    errorMessage.value = "Last name is required";
+    loading.value = false;
+    return;
+  }
+
+  // Validate password requirements
+  const requirements = passwordRequirements.value;
+  if (!Object.values(requirements).every((req) => req)) {
+    errorMessage.value = "Please ensure your password meets all requirements";
+    loading.value = false;
+    return;
+  }
+
   try {
     await authStore.register(formData);
-    router.push("/login");
+    successMessage.value =
+      "🎉 Account created successfully! Redirecting to login...";
+
+    setTimeout(() => {
+      router.push("/login");
+    }, 2000);
   } catch (error) {
-    console.error(error);
+    errorMessage.value =
+      error.response?.data?.error_message ||
+      "Registration failed. Please try again.";
   } finally {
     loading.value = false;
   }
@@ -310,6 +526,7 @@ const handleRegister = async () => {
   @apply w-full px-4 py-4 bg-white/80 border-2 border-gray-200/60 rounded-2xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 backdrop-blur-sm transition-all duration-300 font-medium placeholder-gray-400;
 }
 
+/* Custom Animations */
 @keyframes pulse-slow {
   0%,
   100% {
@@ -318,9 +535,6 @@ const handleRegister = async () => {
   50% {
     opacity: 0.3;
   }
-}
-.animate-pulse-slow {
-  animation: pulse-slow 4s infinite;
 }
 
 @keyframes pulse-slower {
@@ -332,7 +546,27 @@ const handleRegister = async () => {
     opacity: 0.25;
   }
 }
+
+.animate-pulse-slow {
+  animation: pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
 .animate-pulse-slower {
-  animation: pulse-slower 6s infinite;
+  animation: pulse-slower 6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.slide-fade-enter-active {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.slide-fade-leave-active {
+  transition: all 0.2s cubic-bezier(0.4, 0, 1, 1);
+}
+.slide-fade-enter-from {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+.slide-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
 }
 </style>
