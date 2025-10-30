@@ -266,21 +266,6 @@
             </div>
           </template>
         </div>
-
-        <!-- ✅ 未登录用户提示 -->
-        <div
-          v-else-if="
-            !authStore.isAuthenticated && !isManuallyArchived && !isEventPast
-          "
-          class="mt-8 text-center"
-        >
-          <router-link
-            to="/login"
-            class="inline-block px-8 py-3 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg hover:scale-[1.02] transition-all"
-          >
-            Login to Register
-          </router-link>
-        </div>
       </div>
     </div>
 

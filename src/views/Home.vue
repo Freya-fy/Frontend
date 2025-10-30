@@ -562,6 +562,7 @@ const eventCounts = computed(() => {
 });
 
 // 拉取事件列表 - 使用循环分批获取所有数据
+// 在 Home.vue 的 fetchEvents 方法中修改过滤逻辑
 const fetchEvents = async () => {
   loading.value = true;
   try {
@@ -607,22 +608,30 @@ const fetchEvents = async () => {
       }
     }
 
-    // ✅ 前端过滤逻辑
-    const nowMs = Date.now();
+    // ✅ 严格的前端过滤逻辑 - 确保归档事件只对创建者可见
     let filteredEvents = allEvents;
 
-    // 对于 "all" 选项卡，需要过滤掉已归档和已过期的事件
     if (activeTab.value === "all") {
-      // 在 All Events 中显示所有事件，包括归档的（但只对创建者可见）
+      // All Events 选项卡：应用严格的可见性规则
       filteredEvents = filterVisibleEvents(allEvents, currentUserId.value);
     } else if (activeTab.value === "past") {
-      // Past Events 选项卡：只显示归档事件，且只对创建者可见
+      // Past Events 选项卡：只显示当前用户的归档事件
       filteredEvents = allEvents.filter((event) => {
-        // 只显示当前用户的归档事件
-        return event.creator?.creator_id === currentUserId.value;
+        const isArchived =
+          event.close_registration === -1 ||
+          (event.start && event.start <= Date.now());
+        return isArchived && event.creator?.creator_id === currentUserId.value;
       });
+    } else if (activeTab.value === "my") {
+      // My Events 选项卡：只显示当前用户创建的事件
+      filteredEvents = allEvents.filter(
+        (event) => event.creator?.creator_id === currentUserId.value
+      );
+    } else if (activeTab.value === "attending") {
+      // Attending 选项卡：显示用户参加的事件，但要过滤掉不可见的归档事件
+      filteredEvents = filterVisibleEvents(allEvents, currentUserId.value);
     } else {
-      // 其他选项卡：应用正常的可见性规则
+      // OPEN 和 CLOSED 选项卡：应用严格的可见性规则
       filteredEvents = filterVisibleEvents(allEvents, currentUserId.value);
     }
 

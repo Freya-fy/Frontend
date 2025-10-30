@@ -22,7 +22,7 @@
               <!-- Avatar -->
               <div class="flex flex-col items-center mb-4">
                 <div
-                  class="w-24 h-24 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-2xl font-bold mb-3"
+                  class="w-20 h-20 bg-gradient-to-br from-teal-400 via-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-2xl font-bold mb-3"
                 >
                   {{ userInitials }}
                 </div>

@@ -1,42 +1,48 @@
+// utils/eventFilters.js
+
 /**
- * 过滤掉非当前用户创建的手动归档事件
+ * 过滤事件，确保归档的事件只对创建者可见
  * @param {Array} events - 事件列表
- * @param {Number} currentUserId - 当前登录用户ID（可能为null）
+ * @param {number} currentUserId - 当前登录用户ID
  * @returns {Array} 过滤后的事件列表
  */
-export function filterVisibleEvents(events, currentUserId) {
+export const filterVisibleEvents = (events, currentUserId) => {
+  if (!events || !Array.isArray(events)) return [];
+
   return events.filter((event) => {
-    // 不是手动归档的事件，显示
-    if (event.close_registration !== -1) {
-      return true;
+    // 如果事件没有 creator 信息，默认显示
+    if (!event.creator) return true;
+
+    const isArchived =
+      event.close_registration === -1 ||
+      (event.start && event.start <= Date.now());
+
+    // 如果事件已归档，只对创建者可见
+    if (isArchived) {
+      return event.creator.creator_id === currentUserId;
     }
 
-    // 手动归档的事件，只显示自己创建的
-    if (!currentUserId) {
-      return false; // 未登录用户看不到任何手动归档的事件
-    }
-
-    // 检查是否是创建者
-    const creatorId = event.creator?.creator_id || event.creator_id;
-    return creatorId === currentUserId;
+    // 未归档的事件对所有用户可见
+    return true;
   });
-}
+};
 
 /**
- * 检查事件是否已手动归档
+ * 检查单个事件是否对当前用户可见
  * @param {Object} event - 事件对象
- * @returns {Boolean}
+ * @param {number} currentUserId - 当前登录用户ID
+ * @returns {boolean} 是否可见
  */
-export function isEventManuallyArchived(event) {
-  return event.close_registration === -1;
-}
+export const isEventVisible = (event, currentUserId) => {
+  if (!event) return false;
 
-/**
- * 检查事件是否已过期（自然归档）
- * @param {Object} event - 事件对象
- * @returns {Boolean}
- */
-export function isEventExpired(event) {
-  const nowMs = Date.now();
-  return event.start <= nowMs;
-}
+  const isArchived =
+    event.close_registration === -1 ||
+    (event.start && event.start <= Date.now());
+
+  if (isArchived) {
+    return event.creator?.creator_id === currentUserId;
+  }
+
+  return true;
+};
